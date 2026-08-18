@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100,000 Darts Charity Challenge</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --panel-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --accent: #ff4757;
+            --success: #2ed573;
+            --primary: #1e90ff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        header {
+            text-align: center;
+            background-color: var(--panel-bg);
+            padding: 20px;
+            border-radius: 12px;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        h1 { margin: 0; font-size: 2rem; }
+        
+        .score-display {
+            background-color: var(--panel-bg);
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid #333;
+        }
+
+        .main-score {
+            font-size: 6rem;
+            font-weight: bold;
+            color: var(--success);
+            margin: 10px 0;
+            line-height: 1;
+            text-shadow: 0 0 20px rgba(46, 213, 115, 0.4);
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 20px;
+            margin-top: 15px;
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--success);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        .progress-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* Input Section */
+        .input-section {
+            background-color: var(--panel-bg);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            font-size: 2rem;
+            padding: 10px;
+            width: 120px;
+            text-align: center;
+            border: none;
+            border-radius: 8px;
+            background-color: #333;
+            color: white;
+        }
+
+        button {
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        
+        button:active { transform: scale(0.95); }
+        button:hover { opacity: 0.9; }
+
+        .btn-submit { background-color: var(--success); color: white; }
+        .btn-undo { background-color: var(--accent); color: white; }
+        
+        .quick-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-quick { background-color: var(--primary); color: white; }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .stat-label { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; }
+        .stat-value { font-size: 1.8rem; font-weight: bold; margin-top: 5px; color: white; }
+        .stat-value.highlight { color: var(--accent); }
+
+        /* History & Reset */
+        .bottom-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+        .history {
+            flex: 1;
+            background-color: var(--panel-bg);
+            padding: 15px;
+            border-radius: 12px;
+        }
+        .history h3 { margin-top: 0; }
+        .history ul { list-style: none; padding: 0; margin: 0; display: flex; gap: 10px; flex-wrap: wrap;}
+        .history li { background: #333; padding: 5px 15px; border-radius: 20px; }
+        
+        .btn-reset { background-color: #555; color: white; padding: 10px; font-size: 0.9rem;}
+        
+        /* Modal */
+        #celebration {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            color: gold;
+            font-size: 4rem;
+            text-align: center;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎯 Charity Darts Marathon</h1>
+        <p style="color: var(--text-muted); margin-top: 5px;">Target: 100,000 Points</p>
+    </header>
+
+    <div class="score-display">
+        <div style="font-size: 1.2rem; color: var(--text-muted);">Points Remaining</div>
+        <div class="main-score" id="scoreDisplay">100,000</div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <span class="progress-text" id="progressText">0% Completed</span>
+    </div>
+
+    <div class="input-section">
+        <div class="input-group">
+            <input type="number" id="scoreInput" placeholder="0" min="0" max="180" onkeypress="handleEnter(event)">
+            <button class="btn-submit" onclick="submitScore()">Enter Score</button>
+            <button class="btn-undo" onclick="undo()">Undo</button>
+        </div>
+        <div class="quick-buttons">
+            <button class="btn-quick" onclick="addSpecificScore(0)">Miss/0</button>
+            <button class="btn-quick" onclick="addSpecificScore(26)">26</button>
+            <button class="btn-quick" onclick="addSpecificScore(60)">60</button>
+            <button class="btn-quick" onclick="addSpecificScore(100)">100</button>
+            <button class="btn-quick" onclick="addSpecificScore(140)">140</button>
+            <button class="btn-quick" style="background-color: var(--accent);" onclick="addSpecificScore(180)">180!</button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box">
+            <div class="stat-label">Total Darts</div>
+            <div class="stat-value" id="statDarts">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">3-Dart Average</div>
+            <div class="stat-value" id="statAvg">0.00</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">Highest Score</div>
+            <div class="stat-value" id="statHigh">0</div>
+        </div>
+        <div class="stat-box">
+            <div class="stat-label">180s Hit</div>
+            <div class="stat-value highlight" id="stat180s">0</div>
+        </div>
+    </div>
+
+    <div class="bottom-panel">
+        <div class="history">
+            <h3>Recent Throws (Last 5)</h3>
+            <ul id="historyList">
+                <li style="color: gray;">No throws yet</li>
+            </ul>
+        </div>
+        <button class="btn-reset" onclick="resetEvent()">Reset Event</button>
+    </div>
+</div>
+
+<div id="celebration">
+    <div>🎉 TARGET REACHED! 🎉</div>
+    <div style="font-size: 2rem; margin-top: 20px; color: white;">100,000 Points Completed!</div>
+    <button onclick="document.getElementById('celebration').style.display='none'" style="margin-top: 30px; font-size: 1.5rem;">Close</button>
+</div>
+
+<script>
+    const TARGET_SCORE = 100000;
+    let throwHistory = [];
+
+    // Load data from Local Storage if it exists
+    window.onload = () => {
+        const savedData = localStorage.getItem('dartsCharityHistory');
+        if (savedData) {
+            throwHistory = JSON.parse(savedData);
+        }
+        updateUI();
+    };
+
+    function handleEnter(e) {
+        if (e.key === 'Enter') submitScore();
+    }
+
+    function addSpecificScore(score) {
+        processScore(score);
+    }
+
+    function submitScore() {
+        const input = document.getElementById('scoreInput');
+        const score = parseInt(input.value);
+        
+        if (isNaN(score) || score < 0 || score > 180) {
+            alert("Please enter a valid darts score (0-180).");
+            return;
+        }
+
+        processScore(score);
+        input.value = '';
+        input.focus();
+    }
+
+    function processScore(score) {
+        const currentPoints = throwHistory.reduce((a, b) => a + b, 0);
+        const remaining = TARGET_SCORE - currentPoints;
+
+        if (score > remaining) {
+            alert(`Bust! You only need ${remaining} points.`);
+            return;
+        }
+
+        throwHistory.push(score);
+        saveData();
+        updateUI();
+
+        if (currentPoints + score === TARGET_SCORE) {
+            document.getElementById('celebration').style.display = 'flex';
+        }
+    }
+
+    function undo() {
+        if (throwHistory.length > 0) {
+            throwHistory.pop();
+            saveData();
+            updateUI();
+        }
+    }
+
+    function resetEvent() {
+        if (confirm("Are you SURE you want to reset all scores? This cannot be undone!")) {
+            throwHistory = [];
+            saveData();
+            updateUI();
+        }
+    }
+
+    function saveData() {
+        localStorage.setItem('dartsCharityHistory', JSON.stringify(throwHistory));
+    }
+
+    function updateUI() {
+        const totalScored = throwHistory.reduce((a, b) => a + b, 0);
+        const remaining = TARGET_SCORE - totalScored;
+        const visits = throwHistory.length;
+        const dartsThrown = visits * 3; // Assumes 3 darts per visit
+        const average = visits > 0 ? (totalScored / visits).toFixed(2) : "0.00";
+        const highest = visits > 0 ? Math.max(...throwHistory) : 0;
+        const oneEighties = throwHistory.filter(s => s === 180).length;
+
+        // Update Main Score
+        document.getElementById('scoreDisplay').innerText = remaining.toLocaleString();
+
+        // Update Progress Bar
+        const percentage = ((totalScored / TARGET_SCORE) * 100).toFixed(2);
+        document.getElementById('progressBar').style.width = percentage + '%';
+        document.getElementById('progressText').innerText = `${percentage}% Completed (${totalScored.toLocaleString()} points scored)`;
+
+        // Update Stats
+        document.getElementById('statDarts').innerText = dartsThrown.toLocaleString();
+        document.getElementById('statAvg').innerText = average;
+        document.getElementById('statHigh').innerText = highest;
+        document.getElementById('stat180s').innerText = oneEighties;
+
+        // Update History Array (Last 5 throws)
+        const historyListElement = document.getElementById('historyList');
+        if (visits === 0) {
+            historyListElement.innerHTML = '<li style="color: gray;">No throws yet</li>';
+        } else {
+            const recent = throwHistory.slice(-5).reverse();
+            historyListElement.innerHTML = recent.map(s => `<li>${s}</li>`).join('');
+        }
+    }
+</script>
+
+</body>
+</html>
